@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>領袖社 聖誕平安夜交換禮物轉盤</title>
+  <style>
+    :root {
+      --bg-deep: #071912;
+      --bg-mid: #0f2c20;
+      --card-bg: rgba(13, 36, 26, 0.78);
+      --card-border: rgba(243, 201, 105, 0.28);
+      --crimson: #b91c2c;
+      --crimson-bright: #e11d3a;
+      --gold: #f3c969;
+      --gold-deep: #c9922b;
+      --ivory: #fffaf0;
+      --muted: #b9c9be;
+      --pine: #164e36;
+      --pine-light: #1e6b4a;
+      --shadow-gold: 0 0 24px rgba(243, 201, 105, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 18%, #184231 0%, var(--bg-mid) 42%, var(--bg-deep) 100%);
+      color: var(--ivory);
+      overflow-x: hidden;
+    }
+
+    /* Ambient Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Confetti Canvas (for Winner Overlay) */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* String Lights Bar */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 26px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+      padding: 0 10px;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      position: relative;
+      animation: twinkle 2.2s infinite ease-in-out alternate;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 5px;
+      background: #2d3748;
+      border-radius: 2px;
+    }
+
+    .bulb.gold { background: #ffe082; box-shadow: 0 0 12px 3px rgba(255, 224, 130, 0.8); }
+    .bulb.red { background: #ff5c77; box-shadow: 0 0 12px 3px rgba(255, 92, 119, 0.8); animation-delay: 0.6s; }
+    .bulb.green { background: #6ee7b7; box-shadow: 0 0 12px 3px rgba(110, 231, 183, 0.75); animation-delay: 1.2s; }
+    .bulb.white { background: #fff9e6; box-shadow: 0 0 12px 3px rgba(255, 249, 230, 0.85); animation-delay: 0.9s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* App Container */
+    .app {
+      position: relative;
+      z-index: 5;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 36px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 22px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--crimson-bright), #7c1020);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: var(--shadow-gold);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #fff6dc 0%, #f3c969 60%, #ffe7a8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-text p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ivory);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(243, 201, 105, 0.16);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, rgba(243, 201, 105, 0.3), rgba(201, 146, 43, 0.25));
+      border-color: var(--gold);
+      color: #fff3c4;
+      box-shadow: 0 0 12px rgba(243, 201, 105, 0.28);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson-bright), #8f1123);
+      border-color: var(--gold);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(185, 28, 44, 0.45);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f43f5e, #a5162a);
+      box-shadow: 0 8px 24px rgba(225, 29, 58, 0.55);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5d073, #c9922b);
+      border-color: #fff0be;
+      color: #261702;
+      font-weight: 800;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ffe08a, #dba334);
+    }
+
+    .btn-danger {
+      color: #fecdd3;
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(159, 18, 57, 0.22);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(225, 29, 58, 0.35);
+      border-color: #fb7185;
+    }
+
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .volume-wrap input[type="range"] {
+      width: 68px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 22px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .app.presenter-mode .main-grid {
+      grid-template-columns: 1fr;
+      max-width: 780px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .app.presenter-mode .side-panel {
+      display: none;
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 24px 20px 26px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(243, 201, 105, 0.09) 0%, transparent 62%);
+      pointer-events: none;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(243, 201, 105, 0.25);
+      font-size: 0.88rem;
+      color: var(--ivory);
+    }
+
+    .pill strong {
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    /* Wheel Wrapper */
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .app.presenter-mode .wheel-stage {
+      max-width: 580px;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Pointer at top */
+    .pointer-wrap {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 48px;
+      height: 58px;
+      transform-origin: 50% 10px;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+      transition: transform 0.06s ease-out;
+    }
+
+    .pointer-wrap.tick {
+      transform: translateX(-50%) rotate(-18deg);
+    }
+
+    /* Center Spin Button */
+    .center-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22%;
+      height: 22%;
+      min-width: 78px;
+      min-height: 78px;
+      border-radius: 50%;
+      border: 4px solid #fff0be;
+      background: radial-gradient(circle at 35% 30%, #ff586f, #b91c2c 62%, #6d0e1a 100%);
+      color: #fffaf0;
+      font-weight: 900;
+      font-size: clamp(0.88rem, 2vw, 1.15rem);
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 0 0 5px rgba(243, 201, 105, 0.45), 0 10px 26px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .center-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 0 0 7px rgba(243, 201, 105, 0.65), 0 14px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .center-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .center-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .spin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .spin-main-btn {
+      padding: 13px 34px;
+      font-size: 1.08rem;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    /* Spotlight Pulse during transition */
+    .wheel-stage.spinning-glow::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 201, 105, 0.26) 0%, transparent 70%);
+      animation: pulseGlow 0.9s infinite alternate ease-in-out;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(0.97); opacity: 0.6; }
+      to { transform: scale(1.04); opacity: 1; }
+    }
+
+    /* Side Panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--pine-light), var(--pine));
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(243, 201, 105, 0.35);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: rgba(5, 18, 13, 0.72);
+      border: 1px solid rgba(243, 201, 105, 0.28);
+      border-radius: 12px;
+      color: var(--ivory);
+      padding: 10px 12px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(243, 201, 105, 0.16);
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .helper-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .name-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(243, 201, 105, 0.22);
+      font-size: 0.85rem;
+    }
+
+    .name-chip button {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .name-chip button:hover {
+      color: #fff;
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(5, 18, 13, 0.65);
+      border: 1px solid rgba(243, 201, 105, 0.22);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .order-badge {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f5d073, #c9922b);
+      color: #241602;
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .history-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-time {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border: 1px dashed rgba(243, 201, 105, 0.22);
+      border-radius: 14px;
+    }
+
+    /* Transition Curtain Overlay (抽獎過場動畫) */
+    .suspense-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(16, 48, 35, 0.97) 0%, rgba(4, 12, 9, 0.99) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .suspense-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gift-shake {
+      font-size: 92px;
+      animation: giftBounce 0.35s infinite alternate cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      filter: drop-shadow(0 0 28px rgba(243, 201, 105, 0.75));
+    }
+
+    @keyframes giftBounce {
+      0% { transform: scale(1) rotate(-10deg) translateY(0); }
+      100% { transform: scale(1.16) rotate(10deg) translateY(-16px); }
+    }
+
+    .suspense-label {
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 20px rgba(243, 201, 105, 0.6);
+    }
+
+    /* Winner Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 7, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(160deg, #194533 0%, #0b2218 65%, #2a0d14 100%);
+      border: 2px solid var(--gold);
+      border-radius: 28px;
+      padding: 32px 26px 26px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(243, 201, 105, 0.35), 0 25px 60px rgba(0, 0, 0, 0.65);
+      transform: scale(0.75) translateY(20px);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-backdrop.show .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(243, 201, 105, 0.18);
+      border: 1px solid rgba(243, 201, 105, 0.5);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .winner-emoji {
+      font-size: 62px;
+      margin: 6px 0;
+      animation: popFloat 1.8s infinite ease-in-out;
+    }
+
+    @keyframes popFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.06); }
+    }
+
+    .winner-name {
+      font-size: clamp(2.1rem, 5.5vw, 3.1rem);
+      font-weight: 900;
+      margin: 10px 0 6px;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #fff8e1, #f3c969, #fff8e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      word-break: break-word;
+    }
+
+    .winner-sub {
+      font-size: 0.96rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      padding: 12px 18px;
+      font-size: 0.98rem;
+      border-radius: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 44, 32, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--ivory);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(243, 201, 105, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .app {
+        padding-top: 32px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 12px 14px;
+      }
+      .stage-card {
+        padding: 18px 12px 22px;
+      }
+      .wheel-stage {
+        max-width: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Fairy Lights -->
+  <div class="fairy-lights" id="fairyLights" aria-hidden="true"></div>
+
+  <div class="app" id="appRoot">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎄</div>
+        <div class="brand-text">
+          <h1>領袖社 聖誕平安夜交換禮物</h1>
+          <p>Merry Christmas Eve · 幸運轉盤抽獎（抽完自動移出不重複）</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" id="bgmBtn" type="button" title="播放或暫停聖誕背景音樂">
+          <span id="bgmIcon">🔇</span>
+          <span id="bgmLabel">BGM 開啟</span>
+        </button>
+        <div class="volume-wrap" title="調整背景音樂與音效音量">
+          <span style="font-size:0.82rem;">🔊</span>
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.45" />
+        </div>
+        <button class="btn active" id="sfxBtn" type="button" title="切換轉盤音效">
+          <span id="sfxIcon">🔔</span> 音效開
+        </button>
+        <button class="btn" id="presenterBtn" type="button" title="切換舞台投影模式（放大轉盤）">
+          <span>📽️</span> 舞台模式
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Spinning Wheel Stage -->
+      <section class="stage-card">
+        <div class="status-strip">
+          <div class="pill">🎯 待抽人數：<strong id="remainingCount">0</strong></div>
+          <div class="pill">🎁 已抽出：<strong id="drawnCount">0</strong></div>
+          <div class="pill">🎶 曲目：<strong id="songName">Jingle Bells</strong></div>
+        </div>
+
+        <div class="wheel-stage" id="wheelStage">
+          <div class="pointer-wrap" id="pointerWrap" aria-hidden="true">
+            <svg viewBox="0 0 48 58" width="48" height="58">
+              <defs>
+                <linearGradient id="ptrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4c4" />
+                  <stop offset="48%" stop-color="#f3c969" />
+                  <stop offset="100%" stop-color="#b57a17" />
+                </linearGradient>
+              </defs>
+              <path d="M24 56 L6 16 A18 18 0 1 1 42 16 Z" fill="url(#ptrGrad)" stroke="#5c3804" stroke-width="2.5" />
+              <circle cx="24" cy="18" r="6" fill="#b91c2c" stroke="#fff4c4" stroke-width="2" />
+            </svg>
+          </div>
+          <canvas id="wheelCanvas"></canvas>
+          <button class="center-btn" id="centerSpinBtn" type="button">
+            <span>開始</span>
+            <span>抽獎</span>
+          </button>
+        </div>
+
+        <div class="spin-actions">
+          <button class="btn btn-primary spin-main-btn" id="spinBtn" type="button">
+            🎅 開始轉動交換禮物轉盤
+          </button>
+          <button class="btn" id="nextSongBtn" type="button" title="切換聖誕BGM旋律">
+            🎵 切換聖誕曲
+          </button>
+        </div>
+        <div class="shortcut-hint">小撇步：按空白鍵（Space）也能快速開始抽獎</div>
+      </section>
+
+      <!-- Right: Management & History -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="participants" type="button">👥 參與名單</button>
+            <button class="tab-btn" data-tab="history" type="button">🏆 抽獎紀錄 (<span id="historyTabCount">0</span>)</button>
+          </div>
+
+          <!-- Participants Tab -->
+          <div class="tab-pane active" id="pane-participants">
+            <div class="add-row">
+              <input type="text" id="newNameInput" placeholder="輸入姓名後按新增（例：王小明）" maxlength="20" />
+              <button class="btn btn-gold" id="addNameBtn" type="button">新增</button>
+            </div>
+
+            <div class="helper-row">
+              <span class="helper-note">或直接貼上名單（每行一位）：</span>
+              <button class="btn" id="applyBulkBtn" type="button" style="padding:5px 10px;font-size:0.8rem;">套用名單</button>
+            </div>
+            <textarea id="bulkTextarea" placeholder="一行輸入一個參與者名稱..."></textarea>
+
+            <div class="helper-row">
+              <button class="btn" id="shuffleBtn" type="button">🔀 打亂順序</button>
+              <button class="btn" id="restoreDefaultBtn" type="button">↺ 載入預設名單</button>
+            </div>
+
+            <div class="helper-note" style="margin-top:4px;">目前轉盤上的成員（點擊 × 可移除）：</div>
+            <div class="chip-list" id="chipList"></div>
+          </div>
+
+          <!-- History Tab -->
+          <div class="tab-pane" id="pane-history">
+            <div class="helper-row">
+              <span class="helper-note">已抽出者不會再被抽到，可單筆放回：</span>
+              <button class="btn btn-danger" id="resetAllBtn" type="button" style="padding:5px 10px;font-size:0.8rem;">全部重置</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Draw Transition Overlay (抽獎過場動畫) -->
+  <div class="suspense-overlay" id="suspenseOverlay" aria-hidden="true">
+    <div class="gift-shake">🎁</div>
+    <div class="suspense-label" id="suspenseText">聖誕老人正在揭曉幸運得主⋯</div>
+  </div>
+
+  <!-- Winner Announcement Modal -->
+  <div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true" aria-labelledby="winnerNameText">
+    <div class="modal-card">
+      <div class="modal-badge" id="winnerRoundBadge">第 1 位抽出</div>
+      <div class="winner-emoji" aria-hidden="true">🎅✨</div>
+      <div class="winner-name" id="winnerNameText">林柏宇</div>
+      <div class="winner-sub">恭喜抽中！準備上前領取／交換聖誕禮物 🎁</div>
+      <div class="modal-actions">
+        <button class="btn btn-gold" id="confirmRemoveBtn" type="button">✅ 確認移出名單並繼續下一輪</button>
+        <button class="btn" id="keepWinnerBtn" type="button">↺ 暫時保留在轉盤（不移出）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:390px;">
+      <div class="winner-emoji" style="font-size:48px;">🔄</div>
+      <h2 style="font-size:1.35rem;color:var(--gold);margin-bottom:8px;">確定要重置全部抽獎嗎？</h2>
+      <p style="font-size:0.92rem;color:var(--muted);margin-bottom:20px;">所有已抽出的成員將重新放回轉盤，抽獎紀錄會被清空。</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="confirmResetBtn" type="button">確定重置</button>
+        <button class="btn" id="cancelResetBtn" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ---------- Default Data ----------
+      const DEFAULT_NAMES = [
+        "林柏宇", "陳怡君", "張家豪", "王詩涵",
+        "李承翰", "黃郁婷", "吳冠宇", "蔡雅筑",
+        "鄭宇辰", "劉品萱", "許志偉", "楊佳穎"
+      ];
+
+      const SLICE_PALETTE = [
+        { fill: "#b91c2c", text: "#fffaf0" }, // Crimson
+        { fill: "#165c3e", text: "#fffaf0" }, // Pine Green
+        { fill: "#c69229", text: "#1f1202" }, // Champagne Gold
+        { fill: "#7f1d2d", text: "#fff6dc" }, // Deep Burgundy
+        { fill: "#0f6a5e", text: "#fffaf0" }, // Spruce Teal
+        { fill: "#9e2a2b", text: "#fffaf0" }  // Holly Red
+      ];
+
+      // ---------- State ----------
+      const STORAGE_KEY = "leadership_club_xmas_wheel_v1";
+      let participants = [];
+      let history = [];
+      let currentAngle = 0; // radians
+      let isSpinning = false;
+      let pendingWinner = null;
+      let pointerTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.participants)) {
+              participants = parsed.participants.filter(n => typeof n === "string" && n.trim());
+            }
+            if (Array.isArray(parsed.history)) {
+              history = parsed.history;
+            }
+            return;
+          }
+        } catch (_) {}
+        participants = [...DEFAULT_NAMES];
+        history = [];
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ participants, history }));
+        } catch (_) {}
+      }
+
+      // ---------- DOM Refs ----------
+      const appRoot = document.getElementById("appRoot");
+      const wheelStage = document.getElementById("wheelStage");
+      const wheelCanvas = document.getElementById("wheelCanvas");
+      const ctx = wheelCanvas.getContext("2d");
+      const pointerWrap = document.getElementById("pointerWrap");
+      const centerSpinBtn = document.getElementById("centerSpinBtn");
+      const spinBtn = document.getElementById("spinBtn");
+      const remainingCountEl = document.getElementById("remainingCount");
+      const drawnCountEl = document.getElementById("drawnCount");
+      const historyTabCountEl = document.getElementById("historyTabCount");
+      const chipList = document.getElementById("chipList");
+      const historyList = document.getElementById("historyList");
+      const newNameInput = document.getElementById("newNameInput");
+      const addNameBtn = document.getElementById("addNameBtn");
+      const bulkTextarea = document.getElementById("bulkTextarea");
+      const applyBulkBtn = document.getElementById("applyBulkBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const restoreDefaultBtn = document.getElementById("restoreDefaultBtn");
+      const resetAllBtn = document.getElementById("resetAllBtn");
+      const bgmBtn = document.getElementById("bgmBtn");
+      const bgmIcon = document.getElementById("bgmIcon");
+      const bgmLabel = document.getElementById("bgmLabel");
+      const nextSongBtn = document.getElementById("nextSongBtn");
+      const songNameEl = document.getElementById("songName");
+      const volumeSlider = document.getElementById("volumeSlider");
+      const sfxBtn = document.getElementById("sfxBtn");
+      const sfxIcon = document.getElementById("sfxIcon");
+      const presenterBtn = document.getElementById("presenterBtn");
+      const suspenseOverlay = document.getElementById("suspenseOverlay");
+      const suspenseText = document.getElementById("suspenseText");
+      const winnerModal = document.getElementById("winnerModal");
+      const winnerRoundBadge = document.getElementById("winnerRoundBadge");
+      const winnerNameText = document.getElementById("winnerNameText");
+      const confirmRemoveBtn = document.getElementById("confirmRemoveBtn");
+      const keepWinnerBtn = document.getElementById("keepWinnerBtn");
+      const resetModal = document.getElementById("resetModal");
+      const confirmResetBtn = document.getElementById("confirmResetBtn");
+      const cancelResetBtn = document.getElementById("cancelResetBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      // ---------- Fairy Lights ----------
+      function buildFairyLights() {
+        const container = document.getElementById("fairyLights");
+        const colors = ["gold", "red", "green", "white"];
+        const count = Math.max(18, Math.floor(window.innerWidth / 52));
+        container.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const b = document.createElement("div");
+          b.className = `bulb ${colors[i % colors.length]}`;
+          b.style.animationDelay = `${(i % 5) * 0.35}s`;
+          container.appendChild(b);
+        }
+      }
+
+      // ---------- Snowfall Animation ----------
+      const snowCanvas = document.getElementById("snowCanvas");
+      const snowCtx = snowCanvas.getContext("2d");
+      let flakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        const target = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+        if (flakes.length !== target) {
+          flakes = Array.from({ length: target }, () => ({
+            x: Math.random() * snowCanvas.width,
+            y: Math.random() * snowCanvas.height,
+            r: 1.2 + Math.random() * 2.8,
+            speedY: 0.4 + Math.random() * 1.1,
+            speedX: -0.35 + Math.random() * 0.7,
+            alpha: 0.35 + Math.random() * 0.55
+          }));
+        }
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          f.y += f.speedY;
+          f.x += f.speedX + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+          snowCtx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      // ---------- Confetti Celebration ----------
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confCtx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRaf = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfetti() {
+        const colors = ["#f3c969", "#e11d3a", "#fffaf0", "#34d399", "#fbbf24", "#fb7185"];
+        for (let i = 0; i < 150; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 10;
+          confettiPieces.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+            y: window.innerHeight * 0.42,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 6,
+            size: 6 + Math.random() * 7,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!confettiRaf) stepConfetti();
+      }
+
+      function stepConfetti() {
+        confCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 40);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 0.008;
+          confCtx.save();
+          confCtx.globalAlpha = Math.max(0, p.life);
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate(p.rot);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          confCtx.restore();
+        }
+        if (confettiPieces.length > 0) {
+          confettiRaf = requestAnimationFrame(stepConfetti);
+        } else {
+          confCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          confettiRaf = null;
+        }
+      }
+
+      // ---------- Web Audio API (Festive BGM + SFX) ----------
+      let audioCtx = null;
+      let masterGain = null;
+      let bgmGain = null;
+      let bgmPlaying = false;
+      let sfxEnabled = true;
+      let bgmTimer = null;
+      let noteIndex = 0;
+      let currentSongIdx = 0;
+
+      const NOTE_FREQ = {
+        R: 0,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+      };
+
+      const SONGS = [
+        {
+          name: "Jingle Bells",
+          tempo: 205, // ms per beat unit
+          notes: [
+            ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+            ["E5",1],["G5",1],["C5",1.5],["D5",0.5],["E5",4],
+            ["F5",1],["F5",1],["F5",1.5],["F5",0.5], ["F5",1],["E5",1],["E5",1],["E5",0.5],["E5",0.5],
+            ["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
+            ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+            ["E5",1],["G5",1],["C5",1.5],["D5",0.5],["E5",4],
+            ["F5",1],["F5",1],["F5",1.5],["F5",0.5], ["F5",1],["E5",1],["E5",1],["E5",0.5],["E5",0.5],
+            ["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]
+          ]
+        },
+        {
+          name: "We Wish You a Merry Xmas",
+          tempo: 240,
+          notes: [
+            ["D4",1],["G4",1],["G4",0.5],["A4",0.5],["G4",0.5],["F4",0.5],
+            ["E4",1],["E4",1],["E4",1],
+            ["A4",1],["A4",0.5],["B4",0.5],["A4",0.5],["G4",0.5],
+            ["F4",1],["D4",1],["D4",1],
+            ["B4",1],["B4",0.5],["C5",0.5],["B4",0.5],["A4",0.5],
+            ["G4",1],["E4",1],["D4",0.5],["D4",0.5],
+            ["E4",1],["A4",1],["F4",1],["G4",2],["R",1]
+          ]
+        },
+        {
+          name: "Silent Night (平安夜)",
+          tempo: 300,
+          notes: [
+            ["G4",1.5],["A4",0.5],["G4",1],["E4",3],
+            ["G4",1.5],["A4",0.5],["G4",1],["E4",3],
+            ["D5",2],["D5",1],["B4",3],
+            ["C5",2],["C5",1],["G4",3],
+            ["A4",2],["A4",1],["C5",1.5],["B4",0.5],["A4",1],
+            ["G4",1.5],["A4",0.5],["G4",1],["E4",3]
+          ]
+        }
+      ];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = parseFloat(volumeSlider.value);
+          masterGain.connect(audioCtx.destination);
+
+          bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = 0.28;
+          bgmGain.connect(masterGain);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playMusicBoxNote(freq, durationSec) {
+        if (!audioCtx || !freq) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overGain = audioCtx.createGain();
+        overGain.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.55, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 1.15);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(bgmGain);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + durationSec * 1.2);
+        overtone.stop(now + durationSec * 1.2);
+      }
+
+      function scheduleNextBgmNote() {
+        if (!bgmPlaying) return;
+        const song = SONGS[currentSongIdx];
+        const [noteName, beats] = song.notes[noteIndex];
+        const ms = beats * song.tempo;
+        if (noteName !== "R") {
+          playMusicBoxNote(NOTE_FREQ[noteName], ms / 1000);
+        }
+        noteIndex = (noteIndex + 1) % song.notes.length;
+        bgmTimer = setTimeout(scheduleNextBgmNote, ms);
+      }
+
+      function toggleBgm() {
+        ensureAudio();
+        bgmPlaying = !bgmPlaying;
+        if (bgmPlaying) {
+          bgmBtn.classList.add("active");
+          bgmIcon.textContent = "🎶";
+          bgmLabel.textContent = "BGM 播放中";
+          clearTimeout(bgmTimer);
+          scheduleNextBgmNote();
+          showToast(`已開啟聖誕音樂：${SONGS[currentSongIdx].name}`);
+        } else {
+          bgmBtn.classList.remove("active");
+          bgmIcon.textContent = "🔇";
+          bgmLabel.textContent = "BGM 開啟";
+          clearTimeout(bgmTimer);
+        }
+      }
+
+      function nextSong() {
+        currentSongIdx = (currentSongIdx + 1) % SONGS.length;
+        noteIndex = 0;
+        songNameEl.textContent = SONGS[currentSongIdx].name;
+        if (bgmPlaying) {
+          clearTimeout(bgmTimer);
+          scheduleNextBgmNote();
+        }
+        showToast(`切換曲目：${SONGS[currentSongIdx].name}`);
+      }
+
+      function playTickSfx() {
+        if (!sfxEnabled) return;
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(760 + Math.random() * 120, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.045);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+
+      function playSuspenseRoll() {
+        if (!sfxEnabled) return;
+        ensureAudio();
+        const notes = [392, 440, 494, 523.25, 587.33, 659.25];
+        notes.forEach((f, idx) => {
+          const now = audioCtx.currentTime + idx * 0.11;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      }
+
+      function playWinFanfare() {
+        if (!sfxEnabled) return;
+        ensureAudio();
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, idx) => {
+          const now = audioCtx.currentTime + idx * 0.08;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 1.2);
+        });
+      }
+
+      // ---------- Wheel Rendering ----------
+      let bulbPhase = 0;
+
+      function sizeWheelCanvas() {
+        const rect = wheelStage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const size = Math.max(240, Math.floor(Math.min(rect.width, rect.height)));
+        wheelCanvas.width = size * dpr;
+        wheelCanvas.height = size * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawWheel(size);
+      }
+
+      function drawWheel(displaySize) {
+        const size = displaySize || (wheelCanvas.width / Math.min(window.devicePixelRatio || 1, 2));
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = size * 0.48;
+        const wheelR = outerR - 18;
+
+        ctx.clearRect(0, 0, size, size);
+
+        // Outer metallic gold rim
+        const rimGrad = ctx.createRadialGradient(cx, cy, wheelR, cx, cy, outerR);
+        rimGrad.addColorStop(0, "#7c4f0a");
+        rimGrad.addColorStop(0.5, "#f3c969");
+        rimGrad.addColorStop(0.85, "#c9922b");
+        rimGrad.addColorStop(1, "#5c3804");
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = rimGrad;
+        ctx.fill();
+
+        // Rim twinkling bulbs
+        const bulbCount = 24;
+        for (let i = 0; i < bulbCount; i++) {
+          const a = (i / bulbCount) * Math.PI * 2 + currentAngle * 0.25;
+          const bx = cx + Math.cos(a) * (outerR - 9);
+          const by = cy + Math.sin(a) * (outerR - 9);
+          const isLit = (i + bulbPhase) % 2 === 0;
+          ctx.beginPath();
+          ctx.arc(bx, by, isLit ? 4.3 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = isLit ? "#fff8d6" : "#b91c2c";
+          ctx.fill();
+          if (isLit) {
+            ctx.beginPath();
+            ctx.arc(bx, by, 7, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 240, 175, 0.35)";
+            ctx.fill();
+          }
+        }
+
+        // Empty state
+        if (participants.length === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+          ctx.fillStyle = "#103525";
+          ctx.fill();
+          ctx.fillStyle = "#f3c969";
+          ctx.font = `700 ${Math.max(15, Math.floor(size * 0.048))}px "Noto Sans TC", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("所有成員皆已抽出 🎄", cx, cy - wheelR * 0.42);
+          ctx.fillStyle = "#b9c9be";
+          ctx.font = `500 ${Math.max(12, Math.floor(size * 0.032))}px "Noto Sans TC", sans-serif`;
+          ctx.fillText("請新增名單或點擊「全部重置」", cx, cy + wheelR * 0.42);
+          return;
+        }
+
+        const n = participants.length;
+        const arc = (Math.PI * 2) / n;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(currentAngle);
+
+        for (let i = 0; i < n; i++) {
+          const start = i * arc;
+          const end = start + arc;
+          const palette = SLICE_PALETTE[i % SLICE_PALETTE.length];
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, wheelR, start, end);
+          ctx.closePath();
+          ctx.fillStyle = palette.fill;
+          ctx.fill();
+
+          // Gold divider line
+          ctx.lineWidth = n > 24 ? 1 : 2.2;
+          ctx.strokeStyle = "rgba(243, 201, 105, 0.75)";
+          ctx.stroke();
+
+          // Label
+          ctx.save();
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = palette.text;
+
+          const fontSize = Math.max(
+            11,
+            Math.min(
+              Math.floor(wheelR * 0.1),
+              Math.floor((arc * wheelR * 0.56))
+            )
+          );
+          ctx.font = `700 ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+
+          const label = participants[i].length > 9
+            ? participants[i].slice(0, 8) + "…"
+            : participants[i];
+          ctx.fillText(label, wheelR - 18, 0);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Inner shadow ring
+        const innerShade = ctx.createRadialGradient(cx, cy, wheelR * 0.78, cx, cy, wheelR);
+        innerShade.addColorStop(0, "rgba(0,0,0,0)");
+        innerShade.addColorStop(1, "rgba(0,0,0,0.28)");
+        ctx.beginPath();
+        ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+        ctx.fillStyle = innerShade;
+        ctx.fill();
+      }
+
+      // Gentle ambient rim light blink
+      setInterval(() => {
+        bulbPhase = (bulbPhase + 1) % 2;
+        if (!isSpinning) drawWheel();
+      }, isSpinning ? 120 : 650);
+
+      // ---------- Spin Logic ----------
+      function getIndexAtPointer(angle) {
+        const n = participants.length;
+        if (n === 0) return -1;
+        const arc = (Math.PI * 2) / n;
+        // Pointer is at -PI/2 (top)
+        const normalized = ((-Math.PI / 2 - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        return Math.floor(normalized / arc) % n;
+      }
+
+      function triggerPointerTick() {
+        pointerWrap.classList.remove("tick");
+        void pointerWrap.offsetWidth;
+        pointerWrap.classList.add("tick");
+        clearTimeout(pointerTimer);
+        pointerTimer = setTimeout(() => pointerWrap.classList.remove("tick"), 70);
+        playTickSfx();
+      }
+
+      function startSpin() {
+        if (isSpinning) return;
+        if (participants.length === 0) {
+          showToast("轉盤上已無可抽成員，請先新增名單或重置！");
+          return;
+        }
+        ensureAudio();
+        isSpinning = true;
+        spinBtn.disabled = true;
+        centerSpinBtn.disabled = true;
+        wheelStage.classList.add("spinning-glow");
+
+        const startAngle = currentAngle;
+        const winnerIndex = Math.floor(Math.random() * participants.length);
+        const n = participants.length;
+        const arc = (Math.PI * 2) / n;
+
+        // Calculate target angle so pointer (-PI/2) lands safely inside winnerIndex slice
+        const safeOffset = (0.18 + Math.random() * 0.64) * arc;
+        const sliceCenterOffset = winnerIndex * arc + safeOffset;
+        const baseTarget = -Math.PI / 2 - sliceCenterOffset;
+        const extraSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        let targetAngle = baseTarget;
+        while (targetAngle <= startAngle + extraSpins) {
+          targetAngle += Math.PI * 2;
+        }
+
+        const duration = 4600 + Math.random() * 500;
+        const startTime = performance.now();
+        let lastTickIndex = getIndexAtPointer(currentAngle);
+        let curtainShown = false;
+
+        function easeOutQuart(t) {
+          return 1 - Math.pow(1 - t, 4);
+        }
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = easeOutQuart(progress);
+          currentAngle = startAngle + (targetAngle - startAngle) * eased;
+
+          const idx = getIndexAtPointer(currentAngle);
+          if (idx !== lastTickIndex) {
+            lastTickIndex = idx;
+            if (!curtainShown) {
+              triggerPointerTick();
+            }
+          }
+
+          drawWheel();
+
+          // Trigger the Santa suspense curtain while the wheel is still spinning fast
+          // so nobody gets spoiled before the reveal
+          if (!curtainShown && progress >= 0.42) {
+            curtainShown = true;
+            suspenseText.textContent = "🎄 轉盤高速飛旋中，聖誕老人即將揭曉⋯";
+            suspenseOverlay.classList.add("show");
+            playSuspenseRoll();
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            wheelStage.classList.remove("spinning-glow");
+            const finalIdx = getIndexAtPointer(currentAngle);
+            const winnerName = participants[finalIdx];
+            revealWinnerFromTransition(finalIdx, winnerName);
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // Reveal winner right after the curtain has hidden the final stop
+      function revealWinnerFromTransition(index, name) {
+        setTimeout(() => {
+          suspenseText.textContent = "✨ 準備好了嗎⋯";
+        }, 200);
+
+        setTimeout(() => {
+          suspenseOverlay.classList.remove("show");
+          pendingWinner = { index, name };
+          winnerRoundBadge.textContent = `第 ${history.length + 1} 位抽出`;
+          winnerNameText.textContent = name;
+          winnerModal.classList.add("show");
+          playWinFanfare();
+          launchConfetti();
+        }, 900);
+      }
+
+      function closeWinnerModal() {
+        winnerModal.classList.remove("show");
+        pendingWinner = null;
+        isSpinning = false;
+        spinBtn.disabled = false;
+        centerSpinBtn.disabled = false;
+      }
+
+      function confirmRemoveWinner() {
+        if (!pendingWinner) return closeWinnerModal();
+        const { index, name } = pendingWinner;
+        // Remove the exact matching entry (fallback to indexOf if list changed)
+        if (participants[index] === name) {
+          participants.splice(index, 1);
+        } else {
+          const found = participants.indexOf(name);
+          if (found !== -1) participants.splice(found, 1);
+        }
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        history.push({ id: Date.now() + Math.random(), name, time: timeStr });
+        saveState();
+        syncUI();
+        closeWinnerModal();
+        showToast(`已將「${name}」移出轉盤並加入抽獎紀錄`);
+      }
+
+      // ---------- UI Sync ----------
+      function syncUI() {
+        remainingCountEl.textContent = participants.length;
+        drawnCountEl.textContent = history.length;
+        historyTabCountEl.textContent = history.length;
+        bulkTextarea.value = participants.join("\n");
+
+        // Participant chips
+        chipList.innerHTML = "";
+        if (participants.length === 0) {
+          chipList.innerHTML = `<span class="helper-note">目前沒有待抽成員</span>`;
+        } else {
+          participants.forEach((name, idx) => {
+            const chip = document.createElement("span");
+            chip.className = "name-chip";
+            const label = document.createElement("span");
+            label.textContent = name;
+            const rm = document.createElement("button");
+            rm.type = "button";
+            rm.textContent = "×";
+            rm.title = `移除 ${name}`;
+            rm.addEventListener("click", () => {
+              if (isSpinning) return;
+              participants.splice(idx, 1);
+              saveState();
+              syncUI();
+            });
+            chip.appendChild(label);
+            chip.appendChild(rm);
+            chipList.appendChild(chip);
+          });
+        }
+
+        // History list
+        historyList.innerHTML = "";
+        if (history.length === 0) {
+          historyList.innerHTML = `<div class="empty-state">尚未抽出任何人<br />按下「開始轉動」展開交換禮物！</div>`;
+        } else {
+          [...history].reverse().forEach((item, revIdx) => {
+            const order = history.length - revIdx;
+            const row = document.createElement("div");
+            row.className = "history-item";
+            row.innerHTML = `
+              <div class="history-left">
+                <div class="order-badge">${order}</div>
+                <div style="min-width:0;">
+                  <div class="history-name"></div>
+                  <div class="history-time">${item.time}</div>
+                </div>
+              </div>
+            `;
+            row.querySelector(".history-name").textContent = item.name;
+            const restoreBtn = document.createElement("button");
+            restoreBtn.className = "btn";
+            restoreBtn.type = "button";
+            restoreBtn.style.cssText = "padding:5px 10px;font-size:0.78rem;";
+            restoreBtn.textContent = "放回轉盤";
+            restoreBtn.addEventListener("click", () => {
+              if (isSpinning) return;
+              history = history.filter(h => h.id !== item.id);
+              participants.push(item.name);
+              saveState();
+              syncUI();
+              showToast(`已將「${item.name}」放回轉盤`);
+            });
+            row.appendChild(restoreBtn);
+            historyList.appendChild(row);
+          });
+        }
+
+        drawWheel();
+      }
+
+      // ---------- Event Listeners ----------
+      spinBtn.addEventListener("click", startSpin);
+      centerSpinBtn.addEventListener("click", startSpin);
+      confirmRemoveBtn.addEventListener("click", confirmRemoveWinner);
+      keepWinnerBtn.addEventListener("click", () => {
+        showToast("已保留在轉盤中");
+        closeWinnerModal();
+      });
+
+      bgmBtn.addEventListener("click", toggleBgm);
+      nextSongBtn.addEventListener("click", nextSong);
+
+      volumeSlider.addEventListener("input", () => {
+        if (masterGain) {
+          masterGain.gain.value = parseFloat(volumeSlider.value);
+        }
+      });
+
+      sfxBtn.addEventListener("click", () => {
+        sfxEnabled = !sfxEnabled;
+        sfxBtn.classList.toggle("active", sfxEnabled);
+        sfxIcon.textContent = sfxEnabled ? "🔔" : "🔕";
+        sfxBtn.lastChild.textContent = sfxEnabled ? " 音效開" : " 音效關";
+      });
+
+      presenterBtn.addEventListener("click", () => {
+        const on = appRoot.classList.toggle("presenter-mode");
+        presenterBtn.classList.toggle("active", on);
+        setTimeout(sizeWheelCanvas, 40);
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${target}`));
+        });
+      });
+
+      // Add single name
+      function addSingleName() {
+        if (isSpinning) return;
+        const val = newNameInput.value.trim();
+        if (!val) return;
+        participants.push(val);
+        newNameInput.value = "";
+        saveState();
+        syncUI();
+        showToast(`已新增「${val}」`);
+      }
+
+      addNameBtn.addEventListener("click", addSingleName);
+      newNameInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") addSingleName();
+      });
+
+      // Bulk apply
+      applyBulkBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        const list = bulkTextarea.value
+          .split(/[\n,，]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        participants = list;
+        saveState();
+        syncUI();
+        showToast(`已套用 ${list.length} 位參與者`);
+      });
+
+      // Shuffle
+      shuffleBtn.addEventListener("click", () => {
+        if (isSpinning || participants.length < 2) return;
+        for (let i = participants.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [participants[i], participants[j]] = [participants[j], participants[i]];
+        }
+        saveState();
+        syncUI();
+        showToast("已重新打亂轉盤順序");
+      });
+
+      // Restore defaults
+      restoreDefaultBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        participants = [...DEFAULT_NAMES];
+        saveState();
+        syncUI();
+        showToast("已載入預設 12 人名單");
+      });
+
+      // Reset modal
+      resetAllBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        if (history.length === 0) {
+          showToast("目前沒有抽獎紀錄可重置");
+          return;
+        }
+        resetModal.classList.add("show");
+      });
+
+      cancelResetBtn.addEventListener("click", () => resetModal.classList.remove("show"));
+      confirmResetBtn.addEventListener("click", () => {
+        participants = [...participants, ...history.map(h => h.name)];
+        history = [];
+        saveState();
+        syncUI();
+        resetModal.classList.remove("show");
+        showToast("已重置全部抽獎名單！");
+      });
+
+      // Keyboard shortcut: Space to spin (when not typing or in modal)
+      document.addEventListener("keydown", e => {
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.code === "Space" && !winnerModal.classList.contains("show") && !resetModal.classList.contains("show")) {
+          e.preventDefault();
+          startSpin();
+        }
+      });
+
+      // Resize handling
+      window.addEventListener("resize", () => {
+        buildFairyLights();
+        resizeSnow();
+        resizeConfetti();
+        sizeWheelCanvas();
+      });
+
+      // ---------- Init ----------
+      loadState();
+      buildFairyLights();
+      resizeSnow();
+      resizeConfetti();
+      animateSnow();
+      sizeWheelCanvas();
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
